@@ -35,3 +35,9 @@ On a Standard job, start from these five lines and add only the sections below t
 - Prefer one shared library per measurement over several near-duplicates. If the project has duplicates, name the one to use.
 - Update the map in the same change that moves or adds a tool.
 - Put incident history (what went wrong, with IDs) in a separate file, so agents load it only when tracing a decision.
+
+## Several agents in one repository
+
+- Give every agent that commits its own git worktree, and put "run every git command as `git -C <your worktree>`" in its brief. One agent committed in the main checkout and swept 32 pre-staged files onto the main branch.
+- After each hand-back from an agent that commits, the coordinator checks `git reflog` and `git status` in the main checkout.
+- Record the worktree and branch per agent in the map or the coordinator's board.

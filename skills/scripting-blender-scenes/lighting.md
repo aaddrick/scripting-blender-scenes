@@ -2,7 +2,7 @@
 
 For lights, exposure, colour management, materials, sampling, render passes, interior stills and still cameras. Delivering the file is in `delivery.md`. Read the always-rules in `SKILL.md` first.
 
-**Which parts apply:** every job: rules 1–4, 8 and 12. Reflective materials: 5. Very large subjects: 6. Fog or thin walls: 7. Several shots that must match: 11. Interiors and architecture: the section below.
+**Which parts apply:** every job: rules 1–4, 8 and 12. Reflective materials: 5. Very large subjects: 6. Fog or thin walls: 7. Several shots that must match: 11. Matching a reference photo, or a look with variants: "Materials against a reference photo". Interiors and architecture: the section below. Subjects under about 10 cm: also `small-scale.md`.
 
 ## Rules
 
@@ -32,6 +32,16 @@ For lights, exposure, colour management, materials, sampling, render passes, int
     - "Too blue" is a b\* offset you can measure. Find which light or world setting causes it before correcting it.
     - Prefer one shared light rig and one shared grade over per-shot multipliers.
 12. **Every lighting change names its neighbours.** An exposure fix that crushes the scale-reference props into black is a regression even when the target metric passes. Report the crushed and clipped share of every region, not just the one you were fixing.
+
+## Materials against a reference photo
+
+1. **Grade on the rig that ships.** Measure every material number through the delivery cameras and lights, never on a side rig. A look graded on a grading rig read about dE 8 off the photo under the real lights; graded through the delivery cameras and lights, the next look landed at dE 1.1–2.6 in two rounds.
+2. **One photo is not a colour target.** Two single-photo readings of the same surface differed by about 14 L\*. Take the median Lab (sRGB to Lab, D65) over a mask on at least 3 views, each white-balanced on a known neutral in the frame, and record the spread before anyone tunes to it. Don't tune finer than the spread. (Seen once; the multi-view fix itself is not yet proven.)
+3. **Sample aging from the reference.** When the reference is a used object, put "not brand new" in the first brief and sample where grime sits, what wears bright and how dense the cracks are from crops of the photos, not from imagination. Getting the colour right still read new; sampled aging moved it furthest.
+4. **Size wear to the pixel footprint** at the delivery framing (`small-scale.md`); detail under 2 px doesn't read.
+5. **Probe each researched material recipe on one matched crop beside the photo** before building on it (`research.md`).
+6. **Keep look variants in one registry.** Pick lights and materials from one table keyed by variant (`RIGS[variant]`), and assert every variant has an entry. Switches built from tuples of variant names gave a new variant the wrong rig, then nearly did again. After every look change, prove the old variants unchanged: the build manifest plus a dump of material and light values must be byte-identical.
+7. **Judge material-only defects in a matte render beside the final one** (`checks.md`, item 10 under "Shape against a photo reference").
 
 ## Interiors and architectural stills
 
@@ -65,4 +75,6 @@ Values verified against Blender 5.2 defaults and the manual. Times of day and le
 | "Tilt the camera up to fit the ceiling" | Verticals converge. Keep it level and use lens shift. |
 | "The room is noisy, so more samples" | Add portals at the windows, and check that the panes aren't blocking the sun. |
 | "The EEVEE preview looks right" | Not for fog, haze or thin walls. Check in Cycles. |
+| "It matches on the grading rig" | Under the delivery lights it was dE 8 off. Grade on the rig that ships. |
+| "The research says this recipe works" | One came back the wrong hue against the photo and shipped switched off. Probe it on a matched crop. |
 | "Same settings, so the renders should match exactly" | Different devices and denoisers differ slightly. Use a tolerance. |
