@@ -15,7 +15,7 @@ You can't see the viewport. Lasting fixes come from **measuring the built artefa
 | **Standard** | Anything that moves: a client clip, a rigged or skinned asset, a sim or scatter shot | Five-line note plus the map sections it uses; a controlled check for each risk and neighbour the verdict relies on; independent verification if available |
 | **Production** | Many shots, parts or agents | Everything in the topic files, including all five tests in `trusting-checks.md` |
 
-"Controlled" means it went red on a planted defect (`trusting-checks.md`). Numbers in the topic files are examples from a building-sized machine, not limits. Derive yours from the subject's size: a 3 mm door gap needs sub-millimetre checks.
+"Controlled" means it went red on a planted defect (`trusting-checks.md`). Numbers in the topic files are examples from a building-sized machine and a 2 cm piece of jewellery, not limits. Derive yours from the subject's size: a 3 mm door gap needs sub-millimetre checks.
 
 ## Scope, then research
 
