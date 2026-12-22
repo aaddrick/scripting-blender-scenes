@@ -2,7 +2,7 @@
 
 For modelling, shape, booleans, hollowing, detail layers and spec changes. Read the always-rules in `SKILL.md` first.
 
-**Which parts apply:** a small addition (a handle, a prop, a placement fix): rules 1, 2, 15 and 18, plus 5–7 if you cut or bevel. A part whose shape is the brief: add 3, 4, 8, 9, 13 and 17. Doors and hatches: add 11. Mirrored assemblies: add 10 and 12. Detail on an animated model: add 14 and 16.
+**Which parts apply:** a small addition (a handle, a prop, a placement fix): rules 1, 2, 15 and 18, plus 5–7 if you cut or bevel. A part whose shape is the brief: add 3, 4, 8, 9, 13 and 17. Doors and hatches: add 11. Mirrored assemblies: add 10 and 12. Detail on an animated model: add 14 and 16. Moving a part that others were solved against: add 19.
 
 ## Rules
 
@@ -42,8 +42,10 @@ For modelling, shape, booleans, hollowing, detail layers and spec changes. Read 
 14. **On Production jobs, or when moving parts pass through the detail, put additive detail behind a default-OFF toggle.** On a Quick or Standard job with nothing moving past it, add the detail directly and run the contact and clash checks.
     - "Byte-identical" means the toggle-off build hashes the same as a build of the same sources without the layer.
     - Base-geometry changes are not additive and get no toggle; they go through rules 3–12.
+    - Run interface and fit checks on the build that ships (look layers ON), not only on clay. A material layer's micro-displacement raised a surface 0.004 mm past a fit limit that clay builds passed. Keep displacement on a sculpted surface zero-mean or inward.
     - The layer counts as done only when it is ON in the render. It goes ON only after a full-animation clash sweep against everything that moves past it: hands, held props, swinging limbs. Until then it is parked and reported as parked.
 15. **Things meant to rest on something get a contact check, and coplanar faces get removed.** Measure the signed gap to the support and the centre of mass over the contact patch. Find faces sharing a plane between parts (z-fighting). Both recipes are in `contact.md`. A "moved it 2 mm" or "dropped it 4 cm" fix is checked where it ended up: no new gap, no penetration, no remaining shared plane.
+    - Build contact details (fillets, solder collars, welds) as one closed solid with the part, for example a solid of revolution with the collar and a buried foot, not a boolean fillet or a tangent shell. A tangent collar z-fought on 71 triangles; the one-solid version passed seat and manifold checks.
 16. **Place things with the cameras and the motion paths in mind.** Placing first and then hiding or blocklisting the clashes is the antipattern. One detail layer kept a growing blocklist; light stands were hidden one by one as they showed up in shots.
 17. **Get reference images before judging style,** and never judge era or finish on flat grey blockouts. In the source production, six design rounds were rejected until the client's references arrived.
 18. **Hygiene.**
@@ -53,6 +55,7 @@ For modelling, shape, booleans, hollowing, detail layers and spec changes. Read 
     - Never edit a shared library live while others build from it.
     - Fail loudly on missing spec keys; no silent fallbacks.
     - Sort before iterating, and seed every random generator from the build context.
+19. **When a part moves, re-check every part solved against it.** Parts placed at build time by ray-casting or snapping onto another part move with it, and nobody edited them. Tilting a cup shifted the tabs ray-cast onto it by 0.085 mm. List the dependants in the project map and re-run their checks.
 
 ## Red flags
 

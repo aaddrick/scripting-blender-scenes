@@ -15,7 +15,11 @@ You can't see the viewport. Lasting fixes come from **measuring the built artefa
 | **Standard** | Anything that moves: a client clip, a rigged or skinned asset, a sim or scatter shot | Five-line note plus the map sections it uses; a controlled check for each risk and neighbour the verdict relies on; independent verification if available |
 | **Production** | Many shots, parts or agents | Everything in the topic files, including all five tests in `trusting-checks.md` |
 
-"Controlled" means it went red on a planted defect (`trusting-checks.md`). Numbers in the topic files are examples from a building-sized machine, not limits. Derive yours from the subject's size: a 3 mm door gap needs sub-millimetre checks.
+"Controlled" means it went red on a planted defect (`trusting-checks.md`). Numbers in the topic files are examples from a building-sized machine and a 2 cm piece of jewellery, not limits. Derive yours from the subject's size: a 3 mm door gap needs sub-millimetre checks.
+
+## Scope, then research
+
+Before the first build, list the sub-problems (each hard shape, each material, lighting, camera, delivery) and mark each *known* (a recipe exists in these files or the project) or *novel*. On Standard and Production jobs, research every novel one first, in parallel, and probe the top recipe on one test piece before building on it (`research.md`).
 
 ## Always
 
@@ -25,6 +29,7 @@ You can't see the viewport. Lasting fixes come from **measuring the built artefa
 4. **Look and measure.** Read full-size frames from the shot camera (or a preview camera, for assets with none). Either failing is a FAIL.
 5. **Name the neighbours** and report what got worse.
 6. **Don't certify your own work.** Someone else verifies, or the label says nobody did.
+7. **Settle identity before polish.** The parts that define the object (a character's face, a product's silhouette) pass their gate before materials, wear, detail or final renders are graded on them. Until then, run only work that doesn't depend on them.
 
 ## Read only what the task needs
 
@@ -42,5 +47,9 @@ You can't see the viewport. Lasting fixes come from **measuring the built artefa
 | Scattering or instancing with Geometry Nodes | `scatter.md` |
 | Verifying someone else's work | `verifying.md`, then `trusting-checks.md` |
 | Choosing or writing a check, or judging a render by eye | `checks.md`, then `trusting-checks.md` |
+| Matching shape to photos (a face, a carving, a likeness) | `checks.md`, "Shape against a photo reference" |
+| A subject under about 10 cm: jewellery, miniatures, macro | `small-scale.md` |
+| Starting a job with novel sub-problems, or a defect that came back twice | `research.md` |
+| Ending a job: turning its lessons into skill changes | `learning-loop.md` |
 | A Blender error | `bpy-pitfalls.md`, at the matching section |
 | A render failing on one machine only | `render-server.md` |

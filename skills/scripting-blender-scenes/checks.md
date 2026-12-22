@@ -9,6 +9,7 @@ Use this to pick the measurement for a defect class. Each check caught a real de
 | **Extent regression** | A hollowing cut collapsed 46 parts (one shell 5.1 m → 1.65 m), symmetrically on both sides | Per-part bbox per axis, volume and vertex count against the last good build; flag loss beyond your tolerance on any axis (10% in the source production). Build a control with the suspect step off to find the cause | "Manifold" alone; a mirror check alone (symmetric collapse passes it) |
 | **L/R mirror and side** | A right housing built as a 0.08 m plate vs the left's 0.71 m; right-side parts parented to `.L` bones; a 0.2 m knuckle offset | Pair every `.L` with its `.R`, compare mirrored bbox and volume; assert each part's bone side, name side and geometric side agree | Name-suffix parsing that misreads dotted or unsided names |
 | **Shape gate** | "Rounded/cast" briefs returned as chamfered boxes 3–4 times | Silhouette IoU against a reference form in 3 views, plus flat-face area share and crown radius; a self-test that must FAIL boxes and crates | Eyeballing thumbnails; a reviewer retracted a claim after misreading one |
+| **Likeness shape gate** | A carved face judged by ~18 taste reads and unproven metrics; its one numeric guard carried 5–10% parallax, and a shading score couldn't see a feature lowered 30% | Silhouettes, limbs and profile curves per calibrated camera, plus 3D landmarks with uncertainty, in the object frame; each metric proven against a plant set (below) | Points marked on soft forms; references traced from casual photos; scores never shown to fail |
 | **Contact / support** | A get-up passed 9/9 poses on the spec and failed 8/9 on the mesh; guards floating 25–33 cm | Every part meant to bear load is within tolerance of the ground, and the centre of mass is inside the support polygon of the parts **actually** touching | Lowest-vertex check (one part touching proves nothing about the rest) |
 | **Grip / contact fit** | A hand 0.4 cm from a grip that was open and flat | Per-finger wrap test plus close-ups from two angles | Distance alone; a smooth proxy cylinder instead of the real grip mesh |
 | **Rig integrity** | Joint flips, hyperextension, a 3 cm foot slide, a part 0.3 m off its bone, a socket at 0.5 influence | Integrity checks over the animation; a self-test plants each defect and all must be caught | Checking the rig at rest only |
@@ -37,4 +38,36 @@ If you must go coarse, use a step shorter than the shortest clash you care about
 
 ## Choosing a cheap enough check
 
-Iterate on numbers and on Workbench or 960×540 previews; the final render tier is for a few frames only. A check that takes longer than a fix round won't be run in the loop. Two detail layers skipped their fix rounds because builds took 8–9 minutes.
+Iterate on numbers and on Workbench or 960×540 previews; the final render tier is for a few frames only. A check that takes longer than a fix round won't be run in the loop. Two detail layers skipped their fix rounds because builds took 8–9 minutes. For shape iterations, use the flat matte spot render below.
+
+## Shape against a photo reference (likeness)
+
+For organic or sculpted forms whose reference exists only in photos: a face, a carving, a likeness. Forms built from a spec use the shape gate above. In one project the hardest part, a carved face, drifted to taste reads and metrics nobody had seen fail, while the rest of the build was gated by mutation-tested scripts; about 18 faces were judged that way. Hold likeness to the same standard as everything else.
+
+1. **Plan the measurement photos with the test.** Profile and silhouette views, raking light, a scale in the plane, a plain background. A crease-line check traced from casual phone photos picked up bezel edges, stains and cracks, so planted errors scored as well as the truth. It still worked as a regression test against a pinned build. (Seen once; cost a full check suite.)
+2. **Write down which frame each reference measurement lives in** (image, rectified plane, object), and project into one frame before comparing. On a raised surface, rectifying to a base plane shifts each mark by about h·tanθ. That is height, not noise: on a relief 5–7 mm above its rim, photos 27° and 37° off axis moved landmarks 5% and 10% of the object's width, within 0.2% of the h·tanθ prediction. A guard built on those marks carried about 4% parallax against a 5% tolerance.
+3. **Prove the cameras' depth scale before reading heights.** Triangulate a feature of known height (a rim, a stone crown) first. Cameras solved from near-planar features can't tell a depth-scale bias from a real height error; one set read 25–30% compressed.
+4. **Prefer curves, silhouettes and limbs over points on soft forms.** Three markers disagreed by 27–89 px on a soft nose tip. If you must use points, take 2–3 independent markers on sharp, well-separated views and carry the spread as uncertainty.
+5. **Large forms before detail.** Check scale, offset and silhouette in the obliques before any detail pass. If matched-camera scores show no signal anywhere (shading correlation −0.18 to +0.21 in every region), the large forms are wrong, and a detail pass can only move them at the margin.
+6. **A metric must rank planted errors below the truth before it scores a candidate.** This is `trusting-checks.md` test 1 applied to scores. A plant set: scale ±15%, one feature lowered 30%, a shift of the size you care about, a raised feature, a mirror, and a null that must stay green. A low-pass shading correlation ranked "feature lowered 30%" above the truth on 6 of 6 views; a metric that fails this is UNMEASURED, not a FAIL of the candidate. Plant every axis: two crease-line checks caught scale, shift, raised features and mirroring but were blind to a lowered feature, which a relief-height check caught.
+7. **Give the deciding check a second implementation that shares no code,** and require both to agree on the plants.
+8. **Calibrate any ML estimator on renders with known truth before trusting it on photos.** Monocular depth, normals, delighting: score it on your own renders (angle error and slope of recovered detail against truth), plus a planted-detail recovery test. Three monocular normal models read 11–23° off with 0.1–0.5 of the true detail slope, and recovered a planted ±0.1 mm bump at about 16%, against a gate of ≤8° and 0.5–1.2. The gate stopped them cheaply, before they shipped noise as shape. Earlier, single-photo depth recessed a nose, and shape-from-shading read stains as shape.
+9. **Declare the keep rule before reading the scores,** for example "keep a region only if it improves in both the matte and the final material". Report the corrections the rule rejected, including ones you preferred by eye.
+10. **Spot-check shape with flat matte renders at the matched cameras;** render the final material only after the shape gate passes. Flat renders take seconds and keep the material's own lines out of the judgement. A defect that shows only in the final material is a material fix: crease grime outlined every concavity, and soft brows read as "wire" whatever the shape. Workbench recipe (tested in 5.2.2, about 2 s at 256 px):
+   ```python
+   sc.render.engine = 'BLENDER_WORKBENCH'
+   sh = sc.display.shading
+   sh.light = 'STUDIO'; sh.color_type = 'SINGLE'; sh.single_color = (0.8, 0.8, 0.8)
+   sh.show_cavity = False; sh.show_specular_highlight = False
+   sc.view_settings.view_transform = 'Standard'; sc.view_settings.exposure = 0.0
+   ```
+
+### Blind A/B reads (advisory)
+
+Taste reads by people or vision models are advisory once a numeric gate exists; they never decide alone. Run them so a pattern can't answer for the reader:
+
+- **Balance sides near 50/50 and shuffle the rows.** With the new candidate on the left in 5 of 6 rows, three fresh readers picked left in every row, including the one row where left was the old version, and then described the right panel's feature as the left's.
+- **Add one catch row with identical renders.** A reader who prefers one side there is reading position, not shape.
+- **Ask for a description of each side's feature before the choice.** Check any unanimous one-sided result against the key and the crops.
+- **Two conditions, not one: "closer" and "no new defect or change of character".** Three candidates were closer to the reference yet lost because the face read sterner.
+- Ask in both orders (`trusting-checks.md`, "Visual verdicts from a model").

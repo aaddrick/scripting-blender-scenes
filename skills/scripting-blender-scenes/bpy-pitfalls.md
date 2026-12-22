@@ -14,7 +14,7 @@ Traps that cost real time in practice. Each line gives the symptom, then the fix
 | First Cycles render takes ~300 s longer than expected | One-time GPU kernel compile. Don't time-box a first render as if it were warm. |
 | `pip` packages missing (`scipy`) | Blender's bundled Python has numpy only. Write solvers in numpy, or export data and run heavy maths in a separate venv. |
 | Script exits silently mid-run | `argparse` (or another library) called `sys.exit()`, or code called `os._exit()`. Parse the args after `--` yourself, or catch `SystemExit`. Other causes are in `render-server.md`. |
-| Script raised, but the shell saw exit code 0 | Pass `--python-exit-code 1` **before** `-P`; after `-P` it has no effect (tested 5.2: exit 1 before, 0 after). It works with or without `--factory-startup` (which does turn the GPU off; see `render-server.md`). Piping into `tee` also hides it: use `set -o pipefail` or `${PIPESTATUS[0]}`. |
+| Script raised, but the shell saw exit code 0 | Pass `--python-exit-code 1` **before** `-P`; after `-P` it has no effect (tested 5.2: exit 1 before, 0 after). It works with or without `--factory-startup` (which does turn the GPU off; see `render-server.md`). Piping into `tee` also hides it: use `set -o pipefail` or `${PIPESTATUS[0]}`. A build wrapper with `set -euo pipefail` that `exec`s Blender without the flag still returned 0 when a module raised; an agent caught it only by reading the log. Grep every wrapper for the flag. |
 | Renders differ slightly between CPU, CUDA and OptiX | Expected. Record the device and denoiser with every render. Compare across devices with a tolerance, never for exact equality. |
 | Frame-to-frame noise crawl or flicker in animation | Pin `cycles.seed` and turn off animated seed. Set the noise threshold, min samples and denoiser explicitly; Automatic picks the denoiser by hardware. |
 
@@ -69,6 +69,7 @@ Traps that cost real time in practice. Each line gives the symptom, then the fix
 | Unused datablocks vanish on save | Orphan purge. Set `use_fake_user` on anything kept for later. |
 | `BVHTree.overlap` finds no pairs between boxes that clearly overlap | It misses coplanar and edge-on contacts, which is every aligned stack (a 4 cm overlap read 0 pairs). Use a box separating-axis test (`simulation.md`) or a closed-mesh penetration test. |
 | Flickering stripes where two surfaces meet (EEVEE/viewport); speckled or black patches (Cycles) | Coplanar overlapping faces. EEVEE: a depth-buffer limit, made much worse by a small camera `clip_start`. Cycles has no depth buffer but doesn't handle overlapping primitives (developer commit note). Find them with `contact.md`, then separate, delete the hidden face, or merge. |
+| Geometry Nodes **Mesh Bevel** node output self-intersects (5.2) | The node has no clamp: it gave up to about 3000 intersecting triangle pairs on every real part it touched (builder-checked). Write a per-edge weight in a GN modifier (for example convex edges above a minimum length, with noise), then use a **Bevel modifier** with Limit Method Weight and Clamp Overlap on. Count self-intersections after either way. |
 | Bevel or inset wrong on a scaled object | They act on the untransformed geometry. Apply scale and rotation first, and assert `obj.scale == (1,1,1)` before the modifier stack. |
 
 ## Shading and render
@@ -92,5 +93,6 @@ Traps that cost real time in practice. Each line gives the symptom, then the fix
 - Never write generic filenames (`inspect.py`, `json.py`, `test.py`) to a shared scratch directory on `sys.path`. One `inspect.py` broke numpy imports for 14 agents.
 - Compute the repo root from a known marker file, not by counting `dirname`s.
 - Read the clock with `date`; never estimate the time.
+- Treat the log as part of the result. Fail the build on any `Traceback` line (a backstop for a wrapper that lost the exit-code flag; exceptions raised in drivers and handlers are only printed, unverified here), and have every hand-back report "log clean" with the grep it ran.
 - Wrapper scripts that grep Blender's output down to a summary also hide its warnings. Debug from the raw `blender` command and its full log.
 - In a staged pipeline, debug a stage by opening its hand-off `.blend` (`blender -b stage.blend -P inspect.py`) and printing what it holds, rather than re-running everything before it.
